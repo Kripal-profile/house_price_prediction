@@ -1,34 +1,60 @@
 import streamlit as st
 import pickle
 import pandas as pd
+from pathlib import Path
 
-with open('C:\\Small Project\\house_pipline.pkl', "rb") as file:
+model_path = Path(__file__).parent / "house_pipline.pkl"
+
+with open(model_path, "rb") as file:
     model = pickle.load(file)
 
-st.header("House price Predict")
-new_house = pd.DataFrame({
-    "Area": [3500],
-    "bedrooms": [4],
-    "bathrooms": [3],
-    "age": [2],
-    "location": ["Surat"]
-})
+st.title("House Price Prediction")
+st.write("Enter house details to predict the price.")
 
-area = st.number_input(label="Input area of House", min_value=100, max_value=4000)
-bedrooms = st.number_input(label="Input bedrooms of House")
-bathrooms = st.number_input(label="Input bathrooms of House")
-Age = st.number_input(label="Input Age of House")
-location = st.radio('select location', ["Ahemdabad", "surat", "vadodara"])
+area = st.number_input(
+    "Input area of House",
+    min_value=100,
+    max_value=4000,
+    value=3500
+)
 
-new_house = pd.DataFrame({
-    "Area": [area],
-    "bedrooms": [bedrooms],
-    "bathrooms": [bathrooms],
-    "age": [Age],
-    "location": [location]
-})
+bedrooms = st.number_input(
+    "Input bedrooms of House",
+    min_value=1,
+    max_value=10,
+    value=4
+)
+
+bathrooms = st.number_input(
+    "Input bathrooms of House",
+    min_value=1,
+    max_value=10,
+    value=3
+)
+
+age = st.number_input(
+    "Input Age of House",
+    min_value=0,
+    max_value=100,
+    value=2
+)
+
+location = st.radio(
+    "Select Location",
+    ["Ahmedabad", "Surat", "Vadodara"]
+)
 
 
-response = model.predict(new_house)
-print(response)
-st.write(response)
+if st.button("Predict House Price"):
+
+    new_house = pd.DataFrame({
+        "Area": [area],
+        "bedrooms": [bedrooms],
+        "bathrooms": [bathrooms],
+        "age": [age],
+        "location": [location]
+    })
+
+    response = model.predict(new_house)
+
+    st.success(f"Predicted House Price: {response[0]:,.2f}")
