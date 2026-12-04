@@ -1,5 +1,7 @@
 import numpy as np
 import pandas as pd
+from pathlib import Path
+
 np.random.seed(42)
 n = 500 
 
@@ -38,4 +40,5 @@ df['price'] = (
     +np.random.normal(0,5,n)
 )
 
-df.to_csv("house_data.csv", index=True)
+base_dir = Path(__file__).resolve().parent
+df.to_csv(base_dir / "house_data.csv", index=False)
